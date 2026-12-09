@@ -1,0 +1,25 @@
+name: angdotnet
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Fanor2026Pass!"
+      MSSQL_MEMORY_LIMIT_MB: "1024"
+    volumes:
+      - angdotnet-sql-data:/var/opt/mssql
+  api:
+    build: ./AngularDotNetProject
+    restart: on-failure
+    depends_on:
+      - db
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Database=AngularDotNetProject;User Id=sa;Password=Fanor2026Pass!;MultipleActiveResultSets=true"
+    ports:
+      - "9082:5002"
+  client:
+    build: ./Angular-app
+    ports:
+      - "8082:80"
+volumes:
+  angdotnet-sql-data:
